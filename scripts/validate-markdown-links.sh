@@ -34,7 +34,7 @@ while IFS=$'\t' read -r file link; do
   target="${link%%#*}"
   target="${target#./}"
   base="$(dirname "$file")"
-  if [ ! -e "$base/$target" ] && [ ! -e "$target" ]; then
+  if [ ! -e "$base/$target" ]; then
     echo "broken local link in $file: $link" >&2
     exit 1
   fi

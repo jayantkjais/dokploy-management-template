@@ -27,6 +27,24 @@ else
   fail "accepts a valid relative markdown link"
 fi
 
+touch "$fixture/README.md"
+printf '[root](../../README.md#setup)\n' >"$fixture/docs/guide/root.md"
+if "$PROJECT_ROOT/scripts/validate-markdown-links.sh" "$fixture" >/dev/null 2>&1; then
+  pass "accepts an explicit relative path to the root README"
+else
+  fail "accepts an explicit relative path to the root README"
+fi
+
+printf '[sibling](README.md)\n' >"$fixture/docs/guide/root.md"
+if "$PROJECT_ROOT/scripts/validate-markdown-links.sh" "$fixture" >"$fixture/output" 2>&1; then
+  fail "rejects a missing sibling even when the root README exists"
+elif grep -Fq "docs/guide/root.md: README.md" "$fixture/output"; then
+  pass "rejects a missing sibling even when the root README exists"
+else
+  fail "reports the source document and the missing sibling"
+fi
+rm "$fixture/docs/guide/root.md"
+
 printf '[broken](missing.md) and [valid](../cis/example.yaml)\n' >"$fixture/docs/guide/multiple-links.md"
 if "$PROJECT_ROOT/scripts/validate-markdown-links.sh" "$fixture" >"$fixture/output" 2>&1; then
   fail "rejects a broken link when followed by a valid link"
